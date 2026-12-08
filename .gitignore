@@ -1,0 +1,25 @@
+# Python virtual environments
+
+myenv/
+.venv/
+venv/
+node_modules/
+dist/
+
+# Local configuration
+
+.env
+.env.\*
+!.env.example
+
+# Python-generated files
+
+**pycache**/
+_.py[cod]
+_.tsbuildinfo
+
+# Test and tool caches
+
+.pytest_cache/
+
+backend-prompt.md
