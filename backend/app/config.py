@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     )
     as_of_date: str | None = None
     app_timezone: str = "Asia/Kolkata"
-    cors_origins: str = "http://localhost:3000"
+    cors_origins: str = "https://frontend-upskill.vercel.app/"
 
     model_config = SettingsConfigDict(
         env_file=".env",
