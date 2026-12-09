@@ -45,6 +45,7 @@ class LearnerGoal(Base):
 class Enrollment(Base):
     __tablename__ = "enrollments"
     learner_id: Mapped[str] = mapped_column(String, ForeignKey("learners.id"), primary_key=True)
+    center_id: Mapped[str] = mapped_column(String, ForeignKey("centers.id"), primary_key=True)
     course_id: Mapped[str] = mapped_column(String, ForeignKey("courses.id"), primary_key=True)
     enrolled_at: Mapped[datetime] = mapped_column(nullable=False)
     completed_lessons: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
@@ -54,6 +55,7 @@ class ActivityEvent(Base):
     __tablename__ = "activity_events"
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     learner_id: Mapped[str] = mapped_column(String, nullable=False)
+    center_id: Mapped[str] = mapped_column(String, ForeignKey("centers.id"), nullable=False)
     course_id: Mapped[str] = mapped_column(String, nullable=False)
     occurred_at: Mapped[datetime] = mapped_column(nullable=False)
 
@@ -78,3 +80,21 @@ class CenterMembership(Base):
     center_id: Mapped[str] = mapped_column(String, ForeignKey("centers.id"), nullable=False)
     start_at: Mapped[datetime] = mapped_column(nullable=False)
     end_at: Mapped[datetime | None] = mapped_column(nullable=True)
+
+
+class Certificate(Base):
+    __tablename__ = "certificates"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    code: Mapped[str] = mapped_column(String, nullable=False, unique=True)
+    learner_id: Mapped[str] = mapped_column(String, ForeignKey("learners.id"), nullable=False)
+    course_id: Mapped[str] = mapped_column(String, ForeignKey("courses.id"), nullable=False)
+    issued_by_center_id: Mapped[str] = mapped_column(String, ForeignKey("centers.id"), nullable=False)
+    issued_at: Mapped[datetime] = mapped_column(nullable=False)
+
+
+class CertificateSubmission(Base):
+    __tablename__ = "certificate_submissions"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    certificate_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("certificates.id"), nullable=False)
+    center_id: Mapped[str] = mapped_column(String, ForeignKey("centers.id"), nullable=False)
+    submitted_at: Mapped[datetime] = mapped_column(nullable=False)

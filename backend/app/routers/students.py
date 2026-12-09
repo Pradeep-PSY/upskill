@@ -70,29 +70,31 @@ def enroll_student(
     course = repo.get_course(body.course_id)
     if course is None:
         raise ServiceError("not_found", "Course not found", 404)
-    if repo.get_enrollment(learner_id, body.course_id) is not None:
-        raise ServiceError("conflict", "Learner is already enrolled in this course", 409)
-
     services = Services(session, settings)
-    enrollments = repo.get_enrollments(learner_id)
+    membership = repo.get_current_membership(learner_id)
+    if membership is None or membership.center_id != center_id:
+        raise ServiceError("not_current_member", "Learner is not a current member of this center", 409)
+    if repo.get_enrollment(learner_id, body.course_id, center_id) is not None:
+        raise ServiceError("already_enrolled", "Learner is already enrolled at this center", 409)
+    completed_set = services.completed_set(learner_id, center_id)
+    if body.course_id in completed_set:
+        raise ServiceError("completed_via_certificate", "Course is already completed via a submitted certificate", 409)
+    enrollments = repo.get_enrollments(learner_id, center_id)
     missing = [
         services.course_map[prerequisite].title
         for prerequisite in sorted(services.prerequisites[body.course_id])
-        if not any(
-            enrollment.course_id == prerequisite
-            and services._course_complete(enrollment)
-            for enrollment in enrollments
-        )
+        if prerequisite not in completed_set
     ]
     if missing:
         raise ServiceError(
-            "prerequisites_not_complete",
+            "prerequisites_incomplete",
             "Prerequisites not complete: " + ", ".join(missing),
             422,
         )
 
     repo.add_enrollment(
         learner_id,
+        center_id,
         body.course_id,
         services.now,
     )
@@ -101,8 +103,8 @@ def enroll_student(
     except IntegrityError:
         session.rollback()
         raise ServiceError(
-            "conflict",
-            "Learner is already enrolled in this course",
+            "already_enrolled",
+            "Learner is already enrolled at this center",
             409,
         )
     return services.build_detail(learner_id, center_id)

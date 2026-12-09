@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     database_url: str = Field(
-        default="postgresql+psycopg://postgres:postgres@localhost:5432/upskill"
+        default="postgresql+psycopg://postgres:postgres@localhost:5431/upskill_v2"
     )
     as_of_date: str | None = None
     app_timezone: str = "Asia/Kolkata"

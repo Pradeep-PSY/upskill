@@ -27,7 +27,33 @@ def course_status(completed: bool, inactive: int) -> str:
     return "on_track"
 
 
-def learner_status(enrollments: list, latest_activity: datetime | None, now: datetime, timezone: ZoneInfo) -> str:
+def learner_status(
+    enrollments: list,
+    latest_activity: datetime | None,
+    now: datetime,
+    timezone: ZoneInfo,
+    is_current_member: bool = True,
+) -> str:
+    if not is_current_member:
+        return "former_member"
+    if not enrollments:
+        return "not_started"
+    if all(item["completed"] for item in enrollments):
+        return "completed"
+    latest = latest_activity
+    enrollment_dates = [item["enrolled_at"] for item in enrollments]
+    latest_enrollment = max(enrollment_dates) if enrollment_dates else None
+    if latest is None:
+        latest = latest_enrollment
+    elif latest_enrollment is not None and latest_enrollment > latest:
+        latest = latest_enrollment
+    if latest is None:
+        return "on_track"
+    today_local = now.astimezone(timezone).date()
+    latest_local = latest.astimezone(timezone).date()
+    if (today_local - latest_local).days > 3:
+        return "at_risk"
+    return "on_track"
     if not enrollments:
         return "not_started"
     if all(item["completed"] for item in enrollments):
@@ -68,6 +94,30 @@ def prerequisites_complete(
     completed_course_ids: set[str],
 ) -> bool:
     return all(course_id in completed_course_ids for course_id in prerequisites)
+
+
+def completed_course_set(
+    enrollments: list,
+    course_complete_func,
+    submitted_certificate_course_ids: set[str] | None = None,
+) -> set[str]:
+    completed = {
+        enrollment.course_id
+        for enrollment in enrollments
+        if course_complete_func(enrollment)
+    }
+    completed.update(submitted_certificate_course_ids or set())
+    return completed
+
+
+def skill_earned_at_center(
+    completed_course_ids: set[str],
+    course_skills: dict[str, set[str]],
+) -> set[str]:
+    earned = set()
+    for course_id in completed_course_ids:
+        earned.update(course_skills.get(course_id, set()))
+    return earned
 
 
 def recommend_next(

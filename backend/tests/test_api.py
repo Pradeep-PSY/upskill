@@ -37,7 +37,7 @@ def client():
 def test_coach_scoping(client):
     coach2 = client.get("/api/students", headers={"X-Coach-Id": "coach2"})
     assert coach2.status_code == 200
-    assert coach2.json() == []
+    assert [learner["id"] for learner in coach2.json()] == ["s5"]
     assert client.get(
         "/api/students/s1",
         headers={"X-Coach-Id": "coach2"},

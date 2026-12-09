@@ -20,6 +20,6 @@ def get_session():
 def list_coaches(session: Session = Depends(get_session)):
     rows = Repository(session).list_coaches()
     return [
-        {"id": coach.id, "name": coach.name, "center_name": center.name}
+        {"id": coach.id, "name": coach.name, "center_id": center.id, "center_name": center.name}
         for coach, center in rows
     ]

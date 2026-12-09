@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from .config import Settings
 from .db import SessionLocal
-from .routers import coaches, students
+from .routers import coaches, learners, students
 from .services import ServiceError
 
 
@@ -59,3 +59,4 @@ def health():
 
 app.include_router(coaches.router, prefix="/api")
 app.include_router(students.router, prefix="/api")
+app.include_router(learners.router, prefix="/api")
