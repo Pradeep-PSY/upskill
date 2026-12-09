@@ -149,6 +149,11 @@ function formatStateDate(date: string): string {
   }).format(parsed);
 }
 
+function formatStateDateTime(date: string): string {
+  const parsed = new Date(date);
+  return new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(parsed);
+}
+
 export function StudentDetail({
   detail,
   loading,
@@ -241,6 +246,12 @@ export function StudentDetail({
         </div>
       </section>
 
+      {!detail.is_current_member && (
+        <section role="status" className="rounded-2xl border border-slate-300 bg-slate-100 p-4 text-sm text-slate-700">
+          <p className="font-semibold">No longer a member of this center. Left on {detail.left_at ? formatStateDateTime(detail.left_at) : "an unknown date"}. Showing only data from this center.</p>
+        </section>
+      )}
+
       <section aria-labelledby="recommendation-title" className="rounded-3xl bg-ink p-5 text-white shadow-card sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-200">
@@ -256,7 +267,7 @@ export function StudentDetail({
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/75">
           {recommendation.reason}
         </p>
-        {recommendation.action === "enroll" && recommendationCourseId && (
+        {recommendation.action === "enroll" && recommendationCourseId && detail.is_current_member && (
           <button
             type="button"
             disabled={pendingCourseId !== null}
@@ -266,7 +277,7 @@ export function StudentDetail({
             {pendingCourseId === recommendationCourseId ? "Enrolling…" : "Enroll"}
           </button>
         )}
-        {recommendation.action === "continue" && recommendationCourseId && (
+        {recommendation.action === "continue" && recommendationCourseId && detail.is_current_member && (
           <button
             type="button"
             onClick={() => onGoToCourse(recommendationCourseId)}
@@ -366,6 +377,23 @@ export function StudentDetail({
         )}
       </section>
 
+      <section aria-labelledby="certificates-title" className="rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-6">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Recognized learning</p>
+        <h2 id="certificates-title" className="mt-1 text-lg font-semibold text-ink">Certificates accepted here</h2>
+        {detail.certificates_used.length === 0 ? (
+          <p className="mt-4 rounded-xl bg-paper px-4 py-3 text-sm text-muted">No certificates submitted to this center.</p>
+        ) : (
+          <div className="mt-4 space-y-2">
+            {detail.certificates_used.map((certificate) => (
+              <div key={certificate.course_id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-4 py-3">
+                <span className="font-semibold text-ink">{certificate.course_title}</span>
+                <span className="text-xs text-muted">Submitted {formatStateDateTime(certificate.submitted_at)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       <section aria-labelledby="paths-title" className="rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-6">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Step by step</p>
         <h2 id="paths-title" className="mt-1 text-lg font-semibold text-ink">Path to goal</h2>
@@ -395,14 +423,23 @@ export function StudentDetail({
                           </p>
                           <div className="mt-1.5 flex flex-wrap items-center gap-2">
                             <StepState state={step.state} />
-                            {step.state === "locked" && earlierUnfinished && (
+                            {step.via_certificate && (
+                              <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                                Completed via certificate
+                              </span>
+                            )}
+                            {step.state === "locked" && (
                               <span className="text-xs text-muted">
-                                Complete {earlierUnfinished.title} first.
+                                Locked. Finish{" "}
+                                {step.missing_prerequisites.length > 0
+                                  ? step.missing_prerequisites.map((item) => item.title).join(", ")
+                                  : earlierUnfinished?.title ?? "the prerequisites"}
+                                {" "}first, or the learner can submit a certificate for it.
                               </span>
                             )}
                           </div>
                         </div>
-                        {step.state === "available" && (
+                        {step.state === "available" && detail.is_current_member && (
                           <div className="shrink-0">
                             <button
                               type="button"

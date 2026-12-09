@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { Student } from "@/lib/types";
 import { StatusBadge } from "@/components/StatusBadge";
 
-type Filter = "all" | "at_risk";
+type Filter = "all" | "at_risk" | "former";
 
 interface StudentListProps {
   students: Student[] | null;
@@ -26,8 +26,18 @@ function StudentSkeleton() {
 }
 
 function getReason(student: Student): string {
+  if (student.status === "former_member") {
+    return student.left_at
+      ? `No longer a member · left ${formatDate(student.left_at)}`
+      : "No longer a member";
+  }
   if (student.inactive_days === null) {
     return "No courses started";
+  }
+
+  function formatDate(date: string): string {
+    const parsed = new Date(date);
+    return new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(parsed);
   }
   const activity =
     student.inactive_days === 0
@@ -54,9 +64,14 @@ export function StudentList({
     not_started: rows.filter((student) => student.status === "not_started").length,
     on_track: rows.filter((student) => student.status === "on_track").length,
     completed: rows.filter((student) => student.status === "completed").length,
+    former: rows.filter((student) => student.status === "former_member").length,
   };
   const visibleRows =
-    filter === "at_risk" ? rows.filter((student) => student.status === "at_risk") : rows;
+    filter === "at_risk"
+      ? rows.filter((student) => student.status === "at_risk")
+      : filter === "former"
+        ? rows.filter((student) => student.status === "former_member")
+        : rows;
 
   return (
     <aside className="min-w-0">
@@ -81,6 +96,7 @@ export function StudentList({
             ["Not started", counts.not_started, "text-slate-600"],
             ["On track", counts.on_track, "text-emerald-800"],
             ["Completed", counts.completed, "text-teal-800"],
+            ["Former members", counts.former, "text-slate-600"],
           ] as const
         ).map(([label, count, color]) => (
           <div key={label} className="rounded-xl border border-line bg-white px-3 py-2.5">
@@ -102,6 +118,14 @@ export function StudentList({
             }`}
           >
             All
+          </button>
+          <button
+            type="button"
+            aria-pressed={filter === "former"}
+            onClick={() => setFilter("former")}
+            className={`min-h-9 rounded-full px-3 text-xs font-semibold transition ${filter === "former" ? "bg-ink text-white" : "text-muted hover:text-ink"}`}
+          >
+            Former
           </button>
           <button
             type="button"
@@ -139,8 +163,12 @@ export function StudentList({
 
         {!loading && !error && rows.length > 0 && visibleRows.length === 0 && (
           <div className="rounded-2xl border border-dashed border-line bg-white/70 px-5 py-8 text-center">
-            <p className="text-sm font-semibold text-ink">No learners at risk right now.</p>
-            <p className="mt-1 text-xs text-muted">Everyone is making progress.</p>
+            <p className="text-sm font-semibold text-ink">
+              {filter === "former" ? "No former members." : "No learners at risk right now."}
+            </p>
+            <p className="mt-1 text-xs text-muted">
+              {filter === "former" ? "Everyone is currently a member of this center." : "Everyone is making progress."}
+            </p>
           </div>
         )}
 

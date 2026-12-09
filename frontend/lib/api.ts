@@ -1,6 +1,8 @@
 import type {
   ApiErrorBody,
   Coach,
+  Learner,
+  LearnerProfile,
   Student,
   StudentDetail,
 } from "@/lib/types";
@@ -34,6 +36,7 @@ async function request<T>(
   path: string,
   options: {
     coachId?: string;
+    learnerId?: string;
     method?: "GET" | "POST";
     body?: unknown;
     signal?: AbortSignal;
@@ -42,6 +45,9 @@ async function request<T>(
   const headers = new Headers();
   if (options.coachId) {
     headers.set("X-Coach-Id", options.coachId);
+  }
+  if (options.learnerId) {
+    headers.set("X-Learner-Id", options.learnerId);
   }
   if (options.body !== undefined) {
     headers.set("Content-Type", "application/json");
@@ -127,6 +133,36 @@ export function enrollStudent(
       coachId,
       method: "POST",
       body: { course_id: courseId },
+      signal,
+    },
+  );
+}
+
+export function getLearners(signal?: AbortSignal): Promise<Learner[]> {
+  return request<Learner[]>("/api/learners", { signal });
+}
+
+export function getLearnerProfile(
+  learnerId: string,
+  signal?: AbortSignal,
+): Promise<LearnerProfile> {
+  return request<LearnerProfile>(`/api/learners/${encodeURIComponent(learnerId)}/profile`, {
+    learnerId,
+    signal,
+  });
+}
+
+export function submitCertificate(
+  learnerId: string,
+  code: string,
+  signal?: AbortSignal,
+): Promise<LearnerProfile> {
+  return request<LearnerProfile>(
+    `/api/learners/${encodeURIComponent(learnerId)}/certificate-submissions`,
+    {
+      learnerId,
+      method: "POST",
+      body: { code },
       signal,
     },
   );

@@ -20,6 +20,14 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Routes
+
+- `/` — choose a Center or Learner profile
+- `/centers` — choose a center
+- `/centers/[centerId]?student=[learnerId]` — center dashboard
+- `/learners` — choose a learner
+- `/learners/[learnerId]` — learner profile and certificate wallet
+
 ## Check and build
 
 ```bash
