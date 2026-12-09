@@ -202,3 +202,8 @@ The coach dashboard has the student picker (goals, earned skills, active days in
 ## Screenshots
 
 See `docs/` (coach dashboard, a former member, the learner wallet).
+![alt text](image.png)
+
+![alt text](image-1.png)
+
+![alt text](image-2.png)
