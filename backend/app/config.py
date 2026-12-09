@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     )
     as_of_date: str | None = None
     app_timezone: str = "Asia/Kolkata"
-    cors_origins: str = "https://frontend-upskill.vercel.app/"
+    cors_origins: str = "http://localhost:3000"
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -18,4 +18,10 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        return [item.strip() for item in self.cors_origins.split(",") if item.strip()]
+        configured = {
+            item.strip().rstrip("/")
+            for item in self.cors_origins.split(",")
+            if item.strip()
+        }
+        configured.add("https://frontend-upskill.vercel.app")
+        return sorted(configured)
